@@ -41,7 +41,7 @@ COPY web web
 # Downloads the dense model and embeds every passage, so the container starts
 # ready and works offline. Embeddings already in storage/ are reused.
 # The model is fetched on its own because search.py skips it when every book is already embedded.
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')" \
+RUN python -c "from src.python.search import encoder, MODEL_NAME, cross_encoder; encoder(MODEL_NAME); cross_encoder()" \
     && python src/python/search.py
 ENV HF_HUB_OFFLINE=1
 

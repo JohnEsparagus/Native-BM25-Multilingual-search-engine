@@ -1,0 +1,15 @@
+{
+  "dataset": "MIRACL dev",
+  "language": "zh",
+  "subset": true,
+  "passages": 10000,
+  "queries": 42,
+  "model": null,
+  "dense_weight": 0.6,
+  "scores": {
+    "bm25": {
+      "nDCG@10": 0.41768708756442147,
+      "Recall@100": 0.75
+    }
+  }
+}

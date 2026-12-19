@@ -79,3 +79,38 @@ I used AI for some parts of this project:
 - Help with the pybind11 bindings in `bindings/`.
 - Saving and loading the index to disk (`src/Storage.cpp`).
 - The evaluation framework and the tests.
+
+## Comparing retrieval methods
+
+Run these from the repository root with the Python extension built and the project environment active.
+
+```bash
+python src/python/test.py english
+python src/python/miracl.py ar --limit 10000
+python src/python/miracl.py ar --limit 150 --enhanced
+```
+
+The book evaluation accepts english, arabic or chinese. It reports Recall@3 and
+MRR@3 on the original standard and thematic queries. The first block uses
+the original MiniLM embeddings and equal RRF. The second uses
+`intfloat/multilingual-e5-small` with query and passage prefixes and a separate
+cache. Existing MiniLM files and historical scores remain available.
+
+The [MIRACL](https://huggingface.co/datasets/miracl/miracl) runner downloads
+dev topics, positive judgments and [Wikipedia passages](https://huggingface.co/datasets/miracl/miracl-corpus)
+for ar, en or zh. It scores title plus passage text by original passage ID.
+Omit `--limit` for the full language corpus. This requires substantial RAM for
+the in-memory C++ index and, with `--enhanced`, exact dense retrieval.
+Limited runs take the first N passages in numeric shard order, restrict
+judgments to those passages and skip queries with no remaining positives.
+Compare only runs with identical corpus and query selection. Subset scores
+cannot be compared with published full-corpus scores or book-level results.
+Redirect stdout to a new JSON file to retain each run.
+
+BM25 runs alone by default on MIRACL. With `--enhanced`, dense is E5,
+rrf is equal fusion, hybrid is weighted fusion (default `--dense-weight 0.6`,
+BM25 gets the remainder), and reranked uses
+`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` on the first 50 hybrid hits.
+Both fusion methods use the top 100 per list and rank constant 60.
+Weights are starting values. Reserve dev for comparison when tuning on train.
+Reranking leaves ranks 51 onward unchanged, so Recall@100 stays the same.

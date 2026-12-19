@@ -82,7 +82,7 @@
 <body>
 <main>
   <h1>BM25 / Hybrid Multilingual Retrieval</h1>
-  <p class="sub">The same query through three rankers, side by side.</p>
+  <p class="sub">The same query through five rankers, side by side.</p>
 
   <form id="form">
     <input id="q" placeholder="Search the books..." autofocus>
@@ -126,7 +126,7 @@
 
   <details id="findings">
     <summary>Findings</summary>
-    <p>Each query in the evaluation sets has a known right book. Books are split into passages, and each ranker's
+    <p>These historical scores use MiniLM and equal RRF weights. Each query in the evaluation sets has a known right book. Books are split into passages, and each ranker's
       passages are turned into a list of books.</p>
     <p><b>Recall@3</b> is how often the right book appears in the top 3. <b>MRR</b> (mean reciprocal rank) rewards
       putting it first: 1 if it is first, 0.5 if second, 0.33 if third, 0 if it is missing.</p>
@@ -161,12 +161,14 @@
     <p>The sets are small (8–9 books, 15–42 queries each), so these are indications, not benchmarks.</p>
   </details>
 
-  <p class="how">Times are for ranking every passage in the selected books. Dense includes turning the query into
-    an embedding, and hybrid runs both rankers and then fuses their lists.</p>
+  <p class="how">Equal RRF and weighted hybrid combine the top 100 passages from each ranker.
+    The cross-encoder scores each candidate together with your query.</p>
   <div class="columns">
     <section><h2>BM25 <span class="ms" id="bm25-ms"></span></h2><p class="how">Exact words, C++ engine</p><div id="bm25"></div></section>
-    <section><h2>Dense <span class="ms" id="dense-ms"></span></h2><p class="how">Meaning, sentence embeddings</p><div id="dense"></div></section>
-    <section><h2>Hybrid <span class="ms" id="hybrid-ms"></span></h2><p class="how">Both, reciprocal rank fusion</p><div id="hybrid"></div></section>
+    <section><h2>Dense <span class="ms" id="dense-ms"></span></h2><p class="how">Multilingual E5 small</p><div id="dense"></div></section>
+    <section><h2>Equal RRF <span class="ms" id="rrf-ms"></span></h2><p class="how">Equal weights for BM25 and E5</p><div id="rrf"></div></section>
+    <section><h2>Hybrid <span class="ms" id="hybrid-ms"></span></h2><p class="how">Weighted RRF, 40% BM25 and 60% E5</p><div id="hybrid"></div></section>
+    <section><h2>Reranked <span class="ms" id="reranked-ms"></span></h2><p class="how">Cross-encoder on the top 50 hybrid hits</p><div id="reranked"></div></section>
   </div>
 </main>
 
@@ -178,7 +180,7 @@ const go = document.getElementById("go");
 function render(id, hits, language) {
   const box = document.getElementById(id);
   box.replaceChildren();
-  if (hits === null || hits.length === 0) {
+  if (hits == null || hits.length === 0) {
     const p = document.createElement("p");
     p.className = "none";
     p.textContent = hits === null ? "Needs matching words, so it cannot search across languages." : "No results.";
@@ -234,7 +236,7 @@ function contextButton(text, hit, language) {
 }
 
 function showResults(data, language) {
-  for (const name of ["bm25", "dense", "hybrid"]) {
+  for (const name of ["bm25", "dense", "rrf", "hybrid", "reranked"]) {
     render(name, data[name], language);
     const ms = data.ms?.[name];
     document.getElementById(`${name}-ms`).textContent = ms === undefined ? "" : `${ms} ms`;

@@ -1,0 +1,31 @@
+{
+  "dataset": "MIRACL dev",
+  "language": "ar",
+  "subset": true,
+  "passages": 150,
+  "queries": 2,
+  "model": "intfloat/multilingual-e5-small",
+  "dense_weight": 0.6,
+  "scores": {
+    "bm25": {
+      "nDCG@10": 1.0,
+      "Recall@100": 1.0
+    },
+    "dense": {
+      "nDCG@10": 0.8154648767857288,
+      "Recall@100": 1.0
+    },
+    "rrf": {
+      "nDCG@10": 1.0,
+      "Recall@100": 1.0
+    },
+    "hybrid": {
+      "nDCG@10": 0.8154648767857288,
+      "Recall@100": 1.0
+    },
+    "reranked": {
+      "nDCG@10": 1.0,
+      "Recall@100": 1.0
+    }
+  }
+}
